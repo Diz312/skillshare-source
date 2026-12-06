@@ -28,7 +28,7 @@ In project mode, adoption updates only the moved declared skill's config entry,
 ignore rule and existing lock pin. A stale record without a move leaves those
 files unchanged; unrelated remote installs are not added to the project manifest.
 
-Sync runs every target. A target whose sync fails, or whose own settings are invalid (for example a skills path that is a file), is reported as failed and skipped; the rest still sync and the command exits non-zero. Config-wide problems (source, global `mode`/`target_naming`, `git_root`, extras) still stop sync before any target runs. Under `target_naming: standard`, a skill name must equal its directory name and use at most 64 lowercase letters (any script), digits and single hyphens, with no leading or trailing `-` and no underscores; other skills are warned and skipped. `target_naming: prefixed` (copy mode only; merge or symlink targets fail validation, and `status` and `doctor` flag them before sync, `target list` too for targets under `targets:`, with the fix `mode: copy`) applies the same rules except that `name:` need not match the directory (sync lists such skills), then names each skill inside a tracked repo `<repo>-<name>` (repo folder without `_`, e.g. `mattpocock-skills-prototype`) in both the folder and the copy's `name:`, so same-named skills from different repos both sync; a name already starting with the repo is kept, and prefixed names over 64 characters are skipped. Switching between namings renames managed entries in place; switching away from `prefixed`, a skill whose `name:` differs from its directory is copied again and its old copy pruned.
+Sync runs every target. A target whose sync fails, or whose own settings are invalid (for example a skills path that is a file), is reported as failed and skipped; the rest still sync and the command exits non-zero. Config-wide problems (source, global `mode`/`target_naming`, `git_root`, extras) still stop sync before any target runs. Under `target_naming: standard`, a skill name must equal its directory name and use at most 64 lowercase letters (any script), digits and single hyphens, with no leading or trailing `-` and no underscores; other skills are warned and skipped. Skills that share a name sync under their full path names (`_team-a__ui`, `_team-b__ui`) instead, and a skill at the top of the source keeps its name; if a full path name is itself another skill's name, that skill is warned and skipped. To give each its own name, rename one (its folder and its `name:`) or adjust filters. `target_naming: prefixed` (copy mode only; merge or symlink targets fail validation, and `status` and `doctor` flag them before sync, `target list` too for targets under `targets:`, with the fix `mode: copy`) applies the same rules except that `name:` need not match the directory (sync lists such skills), then names each skill inside a tracked repo `<repo>-<name>` (repo folder without `_`, e.g. `mattpocock-skills-prototype`) in both the folder and the copy's `name:`, so same-named skills from different repos both sync; a name already starting with the repo is kept, and prefixed names over 64 characters are skipped. Switching between namings renames managed entries in place; switching away from `prefixed`, a skill whose `name:` differs from its directory is copied again and its old copy pruned.
 
 ### Sync modes (quick reference)
 
@@ -68,8 +68,10 @@ MCP settings; see [native-agents.md](native-agents.md) and [mcp.md](mcp.md).
 `skillshare sync plugins [name]` is an alias for `plugin sync [name]`.
 It uses native clients to install selected bindings and uninstall deselected ones,
 retaining their definitions. `plugin enable` / `plugin disable` only save selection.
-Plugins are excluded from `sync --all`; ordinary sync flags such as `--force` do
-not apply. See [plugins.md](plugins.md) for compatibility and recovery.
+Plugins are excluded from `sync --all` because plugin sync runs each Agent's native
+installer (network, snapshots, slower, more ways to fail); add `--plugins` to run it
+last (`sync --all --plugins`, no TUI, `plugins` in `--json`). Ordinary sync flags such
+as `--force` do not apply. See [plugins.md](plugins.md) for compatibility and recovery.
 
 ```bash
 skillshare sync plugins --dry-run --json
@@ -175,7 +177,7 @@ the source; editing a copy target does not. Inspect `diff` before collecting cop
 
 **Cross-machine sync (global):** Machine A: `push` → Machine B: `pull`. `pull` syncs
 only what `git_root` holds. Plugins, hooks and MCP live in `config.yaml`, which no
-scope tracks: run `sync --all` and `sync plugins` after `pull`, re-add plugins from an
+scope tracks: run `sync --all --plugins` after `pull`, re-add plugins from an
 HTTPS source on each machine (imports are not portable), and keep MCP in a
 `sources.mcp` file inside a `root`-scope repository to version it.
 
