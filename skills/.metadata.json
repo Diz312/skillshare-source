@@ -395,6 +395,35 @@
         "scripts/run.sh": "sha256:e434ebdb7d3ae0b37c00ddc36687bc975da9e766b8cb863f9aed9a624ebbdfa9"
       }
     },
+    "subagent-driven-development": {
+      "source": "github.com/obra/superpowers/skills/subagent-driven-development",
+      "type": "github-subdir",
+      "branch": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "installed_at": "2026-12-16T13:57:51.860952-06:00",
+      "repo_url": "https://github.com/obra/superpowers.git",
+      "subdir": "skills/subagent-driven-development",
+      "version": "522986d",
+      "tree_hash": "0df4bd2ca8e026ca062d1a64d3c0ba5e545472e2",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "file_hashes": {
+        "SKILL.md": "sha256:f1fb1d55d7d3b98b35c6991851fbdcb8183ea9c72fa95e87513e3e643eb6d25c",
+        "implementer-prompt.md": "sha256:b8ddb561a3a0e881be025f89f96978d9bacd9c07e117a4f75104362534f8b2f0",
+        "re-review-prompt.md": "sha256:ad54d0a10f1c2c8e656456e0a46e654af5dfe5ee6bcef63428cfd69b8dcd9311",
+        "references/batching.md": "sha256:b54dc7e23dbfb90db89bcb2fb3af591aabf6a271a165fbc0da4c6f9439980eac",
+        "references/branch-guard.md": "sha256:e411798d30dbc55beda46011ed4100e578b823d304d3804f66648b08ceeddffc",
+        "references/cannot-verify.md": "sha256:e698713a15e0eabf1a2ab26ffe1bb04bf70c9d6d2e2060d44a0f9a1bdd4408bf",
+        "references/final-review.md": "sha256:800f8f406660c859b2d5d2a24e5100d5f567e2e32f0a1063da92489d568184cb",
+        "references/fix-loop.md": "sha256:1938ce707915efc44021e563ebc29666329e20ad861b6c50b89f305b8f4e8d8b",
+        "references/handling-reports.md": "sha256:8f759cdd4936220c38aab05b6d6c48c6df8ac8f146b0f37a6d2facbf87133c67",
+        "references/preflight.md": "sha256:3ea21c5fc1af1a190ac8a9d19ceb0849b47bf2ffe27b87dffcc21b6a0539776c",
+        "references/resuming.md": "sha256:ff6e38bde2276faa2a7e93513086caded0ea10edbf2ec7f349a7e3b0d7c668c4",
+        "scripts/review-package": "sha256:de0843ce7daa96ef261240557771a86c39a9356d42f1548939c50c6fbc29cbae",
+        "scripts/sdd-repo": "sha256:6f8256a776968d394bae679572e41ce572fd45c72074b98f9a8eb8b4f160e06f",
+        "scripts/sdd-workspace": "sha256:3cfcc391e7239daa7818c234f524ef076b8a588a9805cb297d52ae4f5fb3b8d6",
+        "scripts/task-brief": "sha256:bb37c1394cbe6509b0cdcacc775fe1cb7e854405892f36c4be1b17025094961b",
+        "task-reviewer-prompt.md": "sha256:61a04c2fb29907887d8babee1594f5e35ae26d461e7e584f5b7c283215165e08"
+      }
+    },
     "supabase-postgres-best-practices": {
       "source": "github.com/supabase/agent-skills/skills/supabase-postgres-best-practices",
       "type": "github-subdir",
