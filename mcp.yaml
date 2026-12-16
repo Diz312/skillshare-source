@@ -17,10 +17,10 @@ servers:
     command: npx
     args:
     - -y
-    - '@playwright/mcp@0.0.85'
+    - '@playwright/mcp@0.0.87'
   rea:
     command: npx
     args:
     - -y
-    - rea-agents@6.9.0
+    - rea-agents@7.1.0
     - mcp

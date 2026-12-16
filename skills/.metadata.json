@@ -37,17 +37,17 @@
     "executing-plans": {
       "source": "github.com/obra/superpowers/skills/executing-plans",
       "type": "github-subdir",
-      "branch": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "installed_at": "2026-11-14T12:05:59.450254-06:00",
+      "branch": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "installed_at": "2026-12-16T13:55:58.643326-06:00",
       "repo_url": "https://github.com/obra/superpowers.git",
       "subdir": "skills/executing-plans",
-      "version": "22f0b46",
-      "tree_hash": "3a8438d91d9340747ffd985fdbcfe7238d6e1e57",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "version": "522986d",
+      "tree_hash": "5634255b454afcbe4d28d0be14fe3cd323676999",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "file_hashes": {
-        "SKILL.md": "sha256:deaf176fa179827e80f2ea3101db3ea90fdf562ebef340eba761e4687940f5f5",
-        "scripts/task-done": "sha256:ac0b5ebafc7d471507b7e94d88da77a11f187ba277c8d48fefaf8ff3e4fee50e",
-        "scripts/task-start": "sha256:4ae7ce3b6777c3240af786197836a6b4bbf3b0ee831c25f147c149ea8db54a21"
+        "SKILL.md": "sha256:a567f05258a0613e5dce5f00c4e56a0d1be10f58278f8de0855365135890f45e",
+        "scripts/task-done": "sha256:0b25f331d6e49af337ebec5602cf7eed03f7aa557fb111c044fd05025cfe9e33",
+        "scripts/task-start": "sha256:285c5126779fb5c30456ab3c1808999c7707cb0c8c31bd012bf634b8641937b5"
       }
     },
     "fastapi": {
@@ -321,15 +321,15 @@
     "requesting-code-review": {
       "source": "github.com/obra/superpowers/skills/requesting-code-review",
       "type": "github-subdir",
-      "branch": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-      "installed_at": "2026-11-14T12:06:01.876983-06:00",
+      "branch": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "installed_at": "2026-12-16T13:55:59.638861-06:00",
       "repo_url": "https://github.com/obra/superpowers.git",
       "subdir": "skills/requesting-code-review",
-      "version": "bb92a77",
-      "tree_hash": "f4a6749898702895ea4fd57c7f186cf43205b99a",
-      "commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "version": "522986d",
+      "tree_hash": "b2a4b3c5b773e5b342afcdeb024e731a63bf063b",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "file_hashes": {
-        "SKILL.md": "sha256:2180e14a448e9410bec88e6646a2d1f0ce7fdd58de27388c1e052e929679d2bc",
+        "SKILL.md": "sha256:945314838339f49893344b64a86a3efc6cefba961a369595d46d7c16ca82d331",
         "code-reviewer.md": "sha256:82e370be6b3447523816286195571e4216ba56ba1ad6ad0e87862294c4c78dcb"
       }
     },
@@ -447,18 +447,18 @@
     "systematic-debugging": {
       "source": "github.com/obra/superpowers/skills/systematic-debugging",
       "type": "github-subdir",
-      "branch": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "installed_at": "2026-11-14T12:05:57.033238-06:00",
+      "branch": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "installed_at": "2026-12-16T13:55:56.623554-06:00",
       "repo_url": "https://github.com/obra/superpowers.git",
       "subdir": "skills/systematic-debugging",
-      "version": "22f0b46",
-      "tree_hash": "774f23e27e35cb0a89ede39156e7b079fbb84190",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "version": "522986d",
+      "tree_hash": "3b1676fa82dd5df1bf484191646c6a80274ff1be",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "file_hashes": {
-        "SKILL.md": "sha256:51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+        "SKILL.md": "sha256:4dde5f76c1be1fa303299b7396dfe628ea91ed46e77287886894192647ef7ea8",
         "condition-based-waiting-example.ts": "sha256:40ae5ebe497fdf310200e43fe986552546d0a22837c0d39e855db1cfd33eb88e",
-        "condition-based-waiting.md": "sha256:e89fec8400d6cd50f43407cec9fab50976ba4d55d0ec2eb51c0bd68036b54c26",
-        "defense-in-depth.md": "sha256:1e175fb86fc357e58c6aebf5441e481e1b7868b4380c0456b63a17eefbd18ba7",
+        "condition-based-waiting.md": "sha256:e8318032f57e4c93727f426a4a54c7ece688b5e5303061f8bf987d0c926918bd",
+        "defense-in-depth.md": "sha256:09859b8ddde6fc68802c82565308403f9e19dbd8014c9760be6160dcf25f6f41",
         "find-polluter.sh": "sha256:dd7b8f13c4cc2a24b33ff87b18da9248f3e1c80a085c3316224f69ff0fa5c43c",
         "root-cause-tracing.md": "sha256:75b933b6a8c40bdb2031b10f21654395b56ec6ab6bc7b018c18d3fe57aeb7fb8"
       }
@@ -510,15 +510,15 @@
     "using-git-worktrees": {
       "source": "github.com/obra/superpowers/skills/using-git-worktrees",
       "type": "github-subdir",
-      "branch": "bc868020bbcec32bbaf9d6b51fa0538dba0b487f",
-      "installed_at": "2026-11-14T12:06:04.291294-06:00",
+      "branch": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "installed_at": "2026-12-16T13:56:00.643603-06:00",
       "repo_url": "https://github.com/obra/superpowers.git",
       "subdir": "skills/using-git-worktrees",
-      "version": "bc86802",
-      "tree_hash": "d2b8357b922667a091bfe967840abf5ae84ce99c",
-      "commit": "bc868020bbcec32bbaf9d6b51fa0538dba0b487f",
+      "version": "522986d",
+      "tree_hash": "20c462d1442c5a98c3574c87536032b6776d1cb9",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "file_hashes": {
-        "SKILL.md": "sha256:8cfb86f121269e8f7f12361e6795c4f6738828340e28964c9229d365666c9edd"
+        "SKILL.md": "sha256:6bbbcfc3efe0babb016239d0a9faa487a5dc4714e4a20f45994c19950a3ecdd0"
       }
     },
     "verification-before-completion": {
@@ -573,15 +573,15 @@
     "writing-plans": {
       "source": "github.com/obra/superpowers/skills/writing-plans",
       "type": "github-subdir",
-      "branch": "8ca22dba9a94f28898bbce59f2537ff4d87c747d",
-      "installed_at": "2026-11-14T12:05:58.28979-06:00",
+      "branch": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "installed_at": "2026-12-16T13:55:57.645595-06:00",
       "repo_url": "https://github.com/obra/superpowers.git",
       "subdir": "skills/writing-plans",
-      "version": "8ca22db",
-      "tree_hash": "cc97fa00eb2ccd4f283e34eb2ba06a48e1e679f7",
-      "commit": "8ca22dba9a94f28898bbce59f2537ff4d87c747d",
+      "version": "522986d",
+      "tree_hash": "b4f9294a1913af5a817e8915022a88033b40bc1c",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "file_hashes": {
-        "SKILL.md": "sha256:a6c67c1900064347c2a329990dd3c555657c51c3ec53b259a08aa01a2c26139a"
+        "SKILL.md": "sha256:8b9dc99f47da6f61983203fe4dc0f47d4ca7bdb75bfe81964b2ccbf3b32e3b3b"
       }
     },
     "youtube-learn": {
