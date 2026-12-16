@@ -36,7 +36,19 @@ light:                                    # one section per capability that need
     value: srgb
     confidence: low
     source: "default: firmware behaviour not published; HA's own assumption"
+  white_correction:       # optional, only from calibrate.py; keyed by the reference's kelvin
+    value:
+      2237: {xy: [0.4952, 0.4031], mode: hs, output: 0.62}
+    confidence: medium
+    source: "calibrated by eye against Hue Play floor lamp (light.x), 2026-12-06"
 ```
+
+`white_correction` exists because a bulb's colour-temperature white often does not sit where its
+rated kelvin says (a green or pink tint, "Duv"), and no kelvin setting fixes a tint. Each entry
+says: to look like the reference's white at that kelvin, command this xy in colour mode, and
+expect `output` × full-white lumens. `mode` is the colour mode the calibration was
+done in; scenes use the same one, because a bulb converts xy and hs differently. It never comes from research, only from
+[calibration.md](calibration.md).
 
 Every value has `confidence` (`high` | `medium` | `low`) and a `source`: a URL, or
 `default: <reason>` for a fallback. The scripts carry the lowest confidence through to the

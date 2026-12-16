@@ -21,6 +21,9 @@ Read:
   ha.py scene-get <config id>                  a scene's stored config (name, entities)
 Write (show the user what changes and get a yes first):
   ha.py scene-create --name N --entities FILE [--icon I] --yes   new scene; never overwrites
+  ha.py scene-update <config id> --entities FILE --backup FILE --yes
+                                 replace an existing scene's entities (only when the user asked
+                                 to edit that scene); saves the old config to --backup first
   ha.py scene-apply --entities FILE [--transition S] --yes       live preview, saves nothing
   ha.py call <domain.action> [--data JSON] --yes                 any action (service call)
 Fallback (no API):
@@ -228,6 +231,22 @@ def scene_get(client: Client, config_id: str) -> Any:
     return client.rest("GET", f"config/scene/config/{config_id}")
 
 
+def scene_update(
+    client: Client, config_id: str, entities: dict[str, Any], backup: Path
+) -> dict[str, Any]:
+    """Replace an existing scene's entities, keeping its name, icon and id. The old config is
+    written to `backup` before anything changes, so the edit can be undone."""
+    if not isinstance(entities, dict) or not entities:
+        raise HAError("entities must be a non-empty object of entity_id -> state")
+    old = scene_get(client, config_id)
+    if not isinstance(old, dict) or "entities" not in old:
+        raise HAError(f"no editable scene with config id {config_id!r}")
+    backup.write_text(json.dumps(old, indent=2))
+    body = {**old, "entities": entities}
+    client.rest("POST", f"config/scene/config/{config_id}", body)
+    return {"config_id": config_id, "name": old.get("name"), "backup": str(backup)}
+
+
 def scene_create(
     client: Client,
     name: str,
@@ -326,6 +345,11 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--entities", required=True, help="JSON file (or -) of entity_id -> state")
     sp.add_argument("--icon")
     sp.add_argument("--yes", action="store_true")
+    sp = sub.add_parser("scene-update")
+    sp.add_argument("config_id")
+    sp.add_argument("--entities", required=True, help="JSON file (or -) of entity_id -> state")
+    sp.add_argument("--backup", required=True, help="file to save the current config to")
+    sp.add_argument("--yes", action="store_true")
     sp = sub.add_parser("scene-apply")
     sp.add_argument("--entities", required=True)
     sp.add_argument("--transition", type=float)
@@ -371,6 +395,8 @@ def main(argv: list[str] | None = None) -> int:
             result = scene_get(c, a.config_id)
         elif a.cmd == "scene-create":
             result = scene_create(c, a.name, _load_json(a.entities), a.icon)
+        elif a.cmd == "scene-update":
+            result = scene_update(c, a.config_id, _load_json(a.entities), Path(a.backup))
         elif a.cmd == "scene-apply":
             result = scene_apply(c, _load_json(a.entities), a.transition)
         else:  # call

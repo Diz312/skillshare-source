@@ -107,6 +107,24 @@ class Gamut(BaseModel):
         return self
 
 
+class WhiteFix(BaseModel):
+    """One calibrated white: what to command so the bulb looks like a reference white."""
+
+    model_config = ConfigDict(extra="forbid")
+    xy: XY = Field(description="xy to command in colour mode (HA converts it for the bulb)")
+    mode: Literal["hs", "xy", "rgb"] | None = Field(
+        default=None,
+        description="colour mode the calibration was done in; the scene uses the same one, "
+        "since a bulb's own conversions differ between modes",
+    )
+    output: float | None = Field(
+        default=None,
+        gt=0,
+        description="output in that colour relative to full white: "
+        "lumens = max_lumens x (brightness/255)^gamma x output",
+    )
+
+
 class LightSpec(BaseModel):
     """Physical specs of one bulb model. Any field may be missing; `run` says which it needs."""
 
@@ -123,6 +141,11 @@ class LightSpec(BaseModel):
     )
     rgb_encoding: Sourced[Literal["linear", "srgb"]] | None = Field(
         default=None, description="how the firmware maps rgb/hs values to LED drive"
+    )
+    white_correction: Sourced[dict[int, WhiteFix]] | None = Field(
+        default=None,
+        description="per kelvin of the reference's white: the colour command that makes this bulb "
+        "look like it (calibrate.py). Used instead of the bulb's own colour-temperature white",
     )
 
     @field_validator("max_lumens", "dimming_gamma")
@@ -321,6 +344,91 @@ def xy_to_uv(xy: XY) -> XY:
     x, y = xy
     d = -2 * x + 12 * y + 3
     return (4 * x / d, 9 * y / d)
+
+
+def uv_to_xy(uv: XY) -> XY:
+    """Inverse of xy_to_uv (CIE 1976 u'v')."""
+    u, v = uv
+    d = 6 * u - 16 * v + 12
+    return (9 * u / d, 4 * v / d)
+
+
+def uv60(xy: XY) -> XY:
+    """CIE 1960 uv (the space Duv is defined in)."""
+    d = -2 * xy[0] + 12 * xy[1] + 3
+    return (4 * xy[0] / d, 6 * xy[1] / d)
+
+
+def uv60_to_xy(uv: XY) -> XY:
+    d = 2 * uv[0] - 8 * uv[1] + 4
+    return (3 * uv[0] / d, 2 * uv[1] / d)
+
+
+def planck_offset(kelvin: float, d: float) -> XY:
+    """xy at `kelvin` moved `d` (Duv) off the locus; positive = greenish, negative = pinkish."""
+    u0, v0 = uv60(planck_xy(kelvin))
+    u1, v1 = uv60(planck_xy(kelvin + 1))
+    du, dv = u1 - u0, v1 - v0
+    n = math.hypot(du, dv)
+    nu, nv = -dv / n, du / n
+    if nv < 0:
+        nu, nv = -nu, -nv
+    return uv60_to_xy((u0 + d * nu, v0 + d * nv))
+
+
+def duv(xy: XY) -> float:
+    """Signed distance from the Planckian locus in CIE 1960 uv; positive = above (greenish)."""
+    u, v = uv60(xy)
+    k = mccamy_cct(xy)
+    u0, v0 = uv60(planck_xy(k))
+    u1, v1 = uv60(planck_xy(k + 1))
+    du, dv = u1 - u0, v1 - v0
+    n = math.hypot(du, dv)
+    nu, nv = -dv / n, du / n  # normal; flip so it points to larger v (above the locus)
+    if nv < 0:
+        nu, nv = -nu, -nv
+    return (u - u0) * nu + (v - v0) * nv
+
+
+CORRECTION_REACH = 300  # kelvin a calibration is trusted beyond its outermost point
+
+
+def correction_kelvin(li: LightInput, xy: XY, kelvin: float | None) -> int | None:
+    """Kelvin to correct at, if this target has a white correction that covers this white."""
+    wc = li.spec.white_correction
+    if wc is None or not wc.value or not COLOR_MODES & set(li.ha.supported_color_modes):
+        return None
+    if kelvin is None:
+        if abs(duv(xy)) >= 0.01:
+            return None
+        kelvin = mccamy_cct(xy)
+    ks = wc.value.keys()
+    if min(ks) - CORRECTION_REACH <= kelvin <= max(ks) + CORRECTION_REACH:
+        return round(kelvin)
+    return None
+
+
+def corrected_white(spec: LightSpec, xy: XY, kelvin: float) -> tuple[XY, float | None]:
+    """Colour to command so the bulb looks like white `xy` (near `kelvin`), and its output.
+    Each calibration point is an offset from the locus in u'v'; offsets and outputs are
+    interpolated in mireds and held at the ends."""
+    assert spec.white_correction is not None
+    pts = []
+    for k, fix in spec.white_correction.value.items():
+        pu, pv = xy_to_uv(planck_xy(k))
+        mu, mv = xy_to_uv(fix.xy)
+        pts.append((1e6 / k, mu - pu, mv - pv, fix.output))
+    pts.sort(key=lambda t: t[0])
+    m = 1e6 / kelvin
+    du, dv, out = pts[0][1:] if m <= pts[0][0] else pts[-1][1:]
+    for (m0, u0, v0, o0), (m1, u1, v1, o1) in zip(pts, pts[1:], strict=False):
+        if m0 <= m <= m1:
+            f = (m - m0) / (m1 - m0)
+            du, dv = u0 + f * (u1 - u0), v0 + f * (v1 - v0)
+            out = o0 + f * (o1 - o0) if o0 is not None and o1 is not None else (o0 or o1)
+            break
+    bu, bv = xy_to_uv(xy)
+    return uv_to_xy((bu + du, bv + dv)), out
 
 
 def delta_uv(a: XY, b: XY) -> float:
@@ -622,6 +730,7 @@ def needs(req: MatchRequest) -> list[str]:
             missing.append(f"{eid}: spec.{field} ({why})")
 
     src_ct = False
+    src_k: float | None = None
     if req.color_source:
         src = req.lights[req.color_source]
         if not is_on(src.scene_state):
@@ -631,6 +740,7 @@ def needs(req: MatchRequest) -> list[str]:
             missing.append(f"{req.color_source}: has no colour in the scene")
         elif cmd[0] == "color_temp" and "color_temp" in src.ha.supported_color_modes:
             src_ct = True
+            src_k = float(cmd[1])
         else:
             for f in _colour_fields(src):
                 need(req.color_source, f, "colour source")
@@ -638,7 +748,10 @@ def needs(req: MatchRequest) -> list[str]:
         lt = req.lights[t]
         if not is_on(lt.scene_state):
             missing.append(f"{t}: is off in the scene; turn it on to match its colour")
-        if src_ct and "color_temp" in lt.ha.supported_color_modes:
+        if src_ct and (
+            "color_temp" in lt.ha.supported_color_modes
+            or correction_kelvin(lt, planck_xy(src_k or 0), src_k) is not None
+        ):
             continue
         for f in _colour_fields(lt):
             need(t, f, "colour target")
@@ -699,10 +812,24 @@ def target_command(
     modes = li.ha.supported_color_modes
     notes: list[str] = []
     lo, hi = li.ha.min_color_temp_kelvin, li.ha.max_color_temp_kelvin
+    ck = correction_kelvin(li, src_xy, src_ct)
+    if ck is not None:
+        cxy, out = corrected_white(li.spec, src_xy, ck)
+        wc = li.spec.white_correction
+        assert wc is not None
+        cal = {f.mode for f in wc.value.values() if f.mode}
+        want: Sequence[str] = [cal.pop()] if len(cal) == 1 and cal <= set(modes) else modes
+        cmode, cval, conv = ha_to_native("xy", (round(cxy[0], 4), round(cxy[1], 4)), want)
+        notes += conv
+        notes.append(f"white at {ck} K from this bulb's calibration against the reference")
+        if out is None:
+            notes.append("calibration has no output measurement; full white output assumed")
+        return cmode, cval, src_xy, out if out is not None else 1.0, False, notes
     if src_ct is not None and "color_temp" in modes:
         if lo is not None and hi is not None and lo <= src_ct <= hi:
             return "color_temp", src_ct, planck_xy(src_ct), 1.0, False, notes
-        notes.append(f"{src_ct} K is outside this bulb's {lo}-{hi} K range")
+        else:
+            notes.append(f"{src_ct} K is outside this bulb's {lo}-{hi} K range")
     if not COLOR_MODES & set(modes):
         if "color_temp" not in modes or lo is None or hi is None:
             raise Unmodelled("target supports neither colour nor colour temperature")
@@ -727,7 +854,19 @@ def target_command(
             mode = "rgb" if "rgb" in modes else "rgbw" if "rgbw" in modes else "rgbww"
             value = rgb + (0,) * {"rgb": 0, "rgbw": 1, "rgbww": 2}[mode]
     pxy, y, _ = emitted(bulb, mode, value)
+    if _near_white(li, pxy):
+        y = 1.0
+        notes.append("near-white on a tunable-white bulb: full white output assumed")
     return mode, value, pxy, y, clipped, notes
+
+
+def _near_white(li: LightInput, xy: XY) -> bool:
+    """A colour within 0.01 Duv of the locus, inside the bulb's own colour-temperature range:
+    tunable-white bulbs render such whites with their white LEDs at (about) full output."""
+    lo, hi = li.ha.min_color_temp_kelvin, li.ha.max_color_temp_kelvin
+    if "color_temp" not in li.ha.supported_color_modes or lo is None or hi is None:
+        return False
+    return abs(duv(xy)) < 0.01 and lo <= mccamy_cct(xy) <= hi
 
 
 def run(req: MatchRequest) -> MatchResult:
@@ -747,6 +886,7 @@ def run(req: MatchRequest) -> MatchResult:
 
     final: dict[str, dict[str, Any]] = {e: dict(li.scene_state) for e, li in req.lights.items()}
     lum: dict[str, float] = {}  # relative luminance of each light's final colour
+    calibrated: set[str] = set()  # targets whose luminance comes from a by-eye calibration
 
     # 1. Colour
     if req.color_source:
@@ -757,7 +897,8 @@ def run(req: MatchRequest) -> MatchResult:
         src_ct: int | None = None
         if cmd[0] == "color_temp" and "color_temp" in src.ha.supported_color_modes:
             src_ct = round(float(cmd[1]))
-            src_xy, src_y = planck_xy(src_ct), 1.0
+            src_xy = planck_xy(src_ct)
+            src_y = 1.0
             sr.confidence = "medium"
             sr.notes.append("white assumed to sit on the Planckian locus at its rated kelvin")
         else:
@@ -786,7 +927,11 @@ def run(req: MatchRequest) -> MatchResult:
             tr.relative_luminance = round(y, 4)
             tr.notes += notes
             conf: Confidence = sr.confidence
-            if mode == "color_temp":
+            if correction_kelvin(li, src_xy, src_ct) is not None:
+                conf = _lower(conf, _min_conf(li.spec.white_correction))
+                if not any("no output measurement" in n for n in notes):
+                    calibrated.add(t)
+            elif mode == "color_temp":
                 conf = _lower(conf, "medium")
             else:
                 conf = _lower(
@@ -870,7 +1015,7 @@ def run(req: MatchRequest) -> MatchResult:
             r.lumens = round(min(target_lm, cap_lm(e)), 1)
             sp = req.lights[e].spec
             r.confidence = _lower(r.confidence, _min_conf(sp.max_lumens))
-            if lum[e] < 0.999:
+            if lum[e] < 0.999 and e not in calibrated:
                 r.confidence = _lower(r.confidence, "low")
                 r.notes.append("lumens of a coloured light are scaled from the white rating")
             if not ok:

@@ -149,6 +149,11 @@ and don't present the number as how close it will look. A ΔE with `medium`/`hig
 confidence can be stated as the expected match. Confidence is the lowest of the specs that
 actually affect that light (the dimming curve only counts when the light is not at 100%).
 
+If a target's white looks tinted next to the source (typically "greenish" or "pinkish" against
+a Hue lamp), the matching cannot fix that from specs: offer the calibration in
+[calibration.md](calibration.md), then rerun this step. A calibrated target shows the note
+"from this bulb's calibration against the reference".
+
 ## 8. Preview (optional, needs a yes)
 
 Offer a live preview so the user can judge by eye. Extract the chosen variant (`matched`,

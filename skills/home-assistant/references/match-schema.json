@@ -250,6 +250,18 @@
             ],
             "default": null,
             "description": "how the firmware maps rgb/hs values to LED drive"
+          },
+          "white_correction": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Sourced_dict_int__WhiteFix__"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "per kelvin of the reference's white: the colour command that makes this bulb look like it (calibrate.py). Used instead of the bulb's own colour-temperature white"
           }
         },
         "title": "LightSpec",
@@ -318,6 +330,40 @@
           "source"
         ],
         "title": "Sourced[Literal['linear', 'srgb']]",
+        "type": "object"
+      },
+      "Sourced_dict_int__WhiteFix__": {
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "additionalProperties": {
+              "$ref": "#/$defs/WhiteFix"
+            },
+            "title": "Value",
+            "type": "object"
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "source": {
+            "description": "URL, or 'default: <why>' for a fallback",
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "confidence",
+          "source"
+        ],
+        "title": "Sourced[dict[int, WhiteFix]]",
         "type": "object"
       },
       "Sourced_float_": {
@@ -390,6 +436,64 @@
           "source"
         ],
         "title": "Sourced[tuple[float, float]]",
+        "type": "object"
+      },
+      "WhiteFix": {
+        "additionalProperties": false,
+        "description": "One calibrated white: what to command so the bulb looks like a reference white.",
+        "properties": {
+          "xy": {
+            "description": "xy to command in colour mode (HA converts it for the bulb)",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Xy",
+            "type": "array"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hs",
+                  "xy",
+                  "rgb"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "colour mode the calibration was done in; the scene uses the same one, since a bulb's own conversions differ between modes",
+            "title": "Mode"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "output in that colour relative to full white: lumens = max_lumens x (brightness/255)^gamma x output",
+            "title": "Output"
+          }
+        },
+        "required": [
+          "xy"
+        ],
+        "title": "WhiteFix",
         "type": "object"
       }
     },

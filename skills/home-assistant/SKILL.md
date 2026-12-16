@@ -52,6 +52,8 @@ never ask them to paste it in chat). If it fails another way, show the error and
   missing brightness or colour mode). Run it on any scene before changing its lights, show the
   user what it fixed, and work on its output; see
   [references/ha-api.md](references/ha-api.md#scene-contract).
+- `scripts/calibrate.py`: by-eye bisection that finds the colour a bulb needs to look like a
+  reference light's white; see [references/calibration.md](references/calibration.md).
 - `$DATA/devices/`: the device knowledge store, researched specs per manufacturer + model,
   each value with confidence and source. Format and research procedure:
   [references/devices.md](references/devices.md).
@@ -63,6 +65,7 @@ Read the reference for the task before starting it.
 | Task | Reference |
 |---|---|
 | Make lights in a scene show the same colour and/or brightness across different bulb models | [references/color-matching.md](references/color-matching.md) |
+| Fix a bulb whose white looks tinted (green/pink) next to another light: calibrate it by eye | [references/calibration.md](references/calibration.md) |
 
 For a Home Assistant task with no reference yet (automations, scripts, dashboards, other
 entities), still follow the ground rules: pull the current config and state through `ha.py`,
